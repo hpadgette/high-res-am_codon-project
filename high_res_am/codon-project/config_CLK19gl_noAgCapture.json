@@ -1,7 +1,7 @@
 {
     "experiment" : {
         "logging" : true,
-        "exp_name" : "CLK19gl_eODGT8_noAgCapture_1",
+        "exp_name" : "CLK19gl_eODGT8_noAgCapture_2",
         "log_level" : ["injection", "cycles", "B Cell"],
         "num_GCs" : 1,
         "num_injections" : 1,
@@ -66,7 +66,7 @@
         "nb_trial" : 1,
         "pop_size" : 100,
         "ag_start" : 100000,
-        "energy_scale" : 0.9,
+        "energy_scale" : 5.8,
         "help_cutoff" : 0.70,
         "prob_metric" : 0,
         "antigen_capture" : false
