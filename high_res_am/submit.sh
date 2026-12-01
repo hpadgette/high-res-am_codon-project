@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --time=12:00:00
+#SBATCH --time=02:00:00
 #SBATCH --qos=blanca-chbe-rdi
 #SBATCH --account=blanca-chbe-rdi
 #SBATCH --constraint="cascadelake"
