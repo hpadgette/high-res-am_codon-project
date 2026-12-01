@@ -5,8 +5,8 @@
 #SBATCH --constraint="cascadelake"
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=32
-#SBATCH --job-name=gl-AM-test4
-#SBATCH --output=CLK19gl_eOD-GT8_AM_test4.%j.out
+#SBATCH --job-name=gl-AM-noAgCap
+#SBATCH --output=CLK19gl_eOD-GT8_AM_noAgCapture.%j.out
 #SBATCH --mail-type=FAIL,END
 #SBATCH --mail-user=hapa3524@colorado.edu
 
@@ -20,4 +20,4 @@ export LC_LANG=en_US.utf-8
 export LANG=en_US.utf-8
 
 echo "we're running AM!"
-python -u -m run --config=codon-project/config_CLK19gl.json
+python -u -m run --config=codon-project/config_CLK19gl_noAgCapture.json
