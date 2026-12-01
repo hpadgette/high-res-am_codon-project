@@ -112,7 +112,12 @@ class GerminalCenter(object):
         self.ag_start = self.maturation_params['ag_start']
         self.ag_left = self.ag_start
         self.p_scale = self.maturation_params['p_scale']
-        
+        # When false, binding selection does not hand out antigen: run_binding_selection_old()
+        # is used instead, which kills in proportion to affinity against the fixed config
+        # "concentration" and never touches the antigen pool. Defaults to true so existing
+        # configs are unaffected.
+        self.antigen_capture = self.maturation_params.get('antigen_capture', True)
+
         # Make list of founder nucleotide sequences
         residue_list = []
 
@@ -347,7 +352,11 @@ class GerminalCenter(object):
         if total_cells <= 0 and self.debug > 0:
             print('GC extinct at cycle', self.cycle_number)
         else:
-            self.run_binding_selection()  # LIGHT ZONE - selection for binding to Ag
+            # LIGHT ZONE - selection for binding to Ag
+            if self.antigen_capture:
+                self.run_binding_selection()
+            else:
+                self.run_binding_selection_old()
             if self.debug > 2:
                 print("After dark zone, {} B clones, {} total cells".format(len(self.B_cells.nbs),
                                                                             self.B_cells.nbs.sum()))
@@ -416,14 +425,31 @@ class GerminalCenter(object):
                 self.B_cells.shm(self.Ag, self.cycle_number)
 
     def run_binding_selection_old(self):
-        """ Select B cells for binding to antigen. """
+        """
+        LIGHT ZONE, part 1, WITHOUT antigen capture. Used when "antigen_capture" is false.
+
+        Cells die in proportion to affinity against the fixed config "concentration", and
+        that is all. No antigen is handed out, so ag_captured stays 0 and every clone gets
+        div = 1 in the next dark zone, and the antigen pool is never drawn down, so the
+        "antigen below 20%" stopping condition never fires.
+
+        prob_capture is set to zeros rather than left undefined: B Cell logging reads it for
+        every clone, so it has to exist and stay index-aligned with nbs across the prune.
+        """
+        print("=== Binding Selection (no antigen capture) ===")
+        self.B_cells.prob_capture = np.zeros(shape=self.B_cells.nbs.shape)
+        # The config stores "concentration" as a list, one entry per antigen. Take this
+        # antigen's scalar: a list here would broadcast n_dies into an array and the
+        # subtraction below would fail.
+        conc = float(np.atleast_1d(self.conc)[0])
         for i in range(len(self.B_cells.nbs)):
             Ag_bounds = np.exp(-1 * self.energy_scale * (self.B_cells.E[i] - self.activation_energy))  # Shape: (n_clones,)
-            factors = self.conc * Ag_bounds
+            factors = conc * Ag_bounds
             langmuir_conjs = 1. / (1. + factors)
             n_dies = np.random.binomial(self.B_cells.nbs[i], langmuir_conjs)
             self.B_cells.nbs[i] -= n_dies
         self.B_cells.prune()
+        self.B_cells.prob_capture = self.B_cells.prob_capture[self.B_cells.alive]
         # self.test_state()
     
     def run_binding_selection(self):
